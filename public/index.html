@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Beauty Glow</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: var(--tg-theme-bg-color, #faf7f9);
+      --card: var(--tg-theme-secondary-bg-color, #ffffff);
+      --text: var(--tg-theme-text-color, #1f1621);
+      --hint: var(--tg-theme-hint-color, #7c6f7e);
+      --accent: #d63384;
+      --accent-soft: rgba(214, 51, 132, 0.12);
+      --border: rgba(128, 128, 128, 0.16);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 78px; }
+    .header {
+      position: sticky; top: 0; z-index: 20; background: var(--bg);
+      padding: 12px 16px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { font-size: 19px; font-weight: 800; letter-spacing: -0.3px; color: var(--accent); }
+    .user-chip { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+    .avatar {
+      width: 32px; height: 32px; border-radius: 50%; object-fit: cover;
+      background: var(--accent-soft); color: var(--accent);
+      display: grid; place-items: center; font-weight: 700; font-size: 13px;
+    }
+    .container { padding: 14px 16px; max-width: 600px; margin: 0 auto; }
+    .hero {
+      background: linear-gradient(135deg, #d63384, #9b2c6f);
+      color: #fff; border-radius: 18px; padding: 20px; margin-bottom: 16px;
+    }
+    .hero h2 { font-size: 20px; margin-bottom: 6px; }
+    .hero p { font-size: 13px; opacity: 0.92; line-height: 1.4; }
+    .search {
+      width: 100%; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 14px; margin-bottom: 12px;
+    }
+    .cats { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; }
+    .cat-btn {
+      white-space: nowrap; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 13px; cursor: pointer;
+    }
+    .cat-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .card {
+      background: var(--card); border-radius: 14px; overflow: hidden;
+      border: 1px solid var(--border); display: flex; flex-direction: column;
+    }
+    .card img { width: 100%; height: 140px; object-fit: cover; cursor: pointer; background: #eee; }
+    .card-body { padding: 10px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .card-title { font-size: 13px; font-weight: 600; line-height: 1.3; cursor: pointer; }
+    .card-price { font-size: 15px; font-weight: 800; color: var(--accent); margin-top: auto; }
+    .btn {
+      width: 100%; padding: 9px 12px; border: none; border-radius: 10px;
+      background: var(--accent); color: #fff; font-weight: 600; font-size: 13px; cursor: pointer;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-outline { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+    .btn-danger { background: #dc2626; }
+    .nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: var(--card); border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around; padding: 8px 4px;
+    }
+    .nav button {
+      background: none; border: none; color: var(--hint); font-size: 11px;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; position: relative;
+    }
+    .nav button.active { color: var(--accent); font-weight: 700; }
+    .badge {
+      position: absolute; top: -4px; right: -8px; background: var(--accent); color: #fff;
+      font-size: 10px; padding: 1px 5px; border-radius: 999px;
+    }
+    .list-item {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; margin-bottom: 10px; display: flex; gap: 10px; align-items: center;
+    }
+    .list-item img { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; }
+    .qty-row { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+    .qty-btn {
+      width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-weight: 700; cursor: pointer;
+    }
+    input, textarea, select {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); margin-bottom: 10px; font-size: 14px;
+    }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 50;
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: var(--bg); width: 100%; max-width: 600px; border-radius: 20px 20px 0 0;
+      padding: 18px; max-height: 88vh; overflow-y: auto;
+    }
+    .empty { text-align: center; padding: 36px 16px; color: var(--hint); font-size: 14px; }
+    .status-pill {
+      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px;
+      background: var(--accent-soft); color: var(--accent); font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="brand">Beauty Glow</div>
+    <div class="user-chip" id="userChip">Загрузка...</div>
+  </header>
+
+  <main class="container" id="app"></main>
+
+  <div class="modal-bg" id="modalBg" onclick="if(event.target===this) closeModal()">
+    <div class="modal" id="modalBody"></div>
+  </div>
+
+  <nav class="nav" id="nav"></nav>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) { tg.ready(); tg.expand(); }
+    const initData = tg?.initData || "";
+
+    let state = {
+      tab: "home",
+      user: null,
+      categories: [],
+      products: [],
+      cart: [],
+      orders: [],
+      adminOrders: [],
+      category: "all",
+      query: "",
+      loading: true,
+      error: ""
+    };
+
+    const STATUS_LABELS = {
+      new: "Новый",
+      confirmed: "Подтверждён",
+      shipping: "В пути",
+      completed: "Доставлен",
+      cancelled: "Отменён"
+    };
+
+    async function api(url, options = {}) {
+      const res = await fetch(url, {
+        ...options,
+        headers: {
+          "Content-Type": "application/json",
+          "x-telegram-init-data": initData,
+          ...(options.headers || {})
+        }
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Ошибка сервера");
+      return data;
+    }
+
+    async function bootstrap() {
+      try {
+        const [authRes, catRes] = await Promise.all([
+          api("/api/auth", { method: "POST", body: JSON.stringify({ initData }) }).catch(() => ({ user: null })),
+          api("/api/catalog")
+        ]);
+        state.user = authRes.user;
+        state.categories = catRes.categories;
+        state.products = catRes.products;
+        if (state.user) {
+          const cartRes = await api("/api/cart");
+          state.cart = cartRes.items;
+        }
+      } catch (e) {
+        state.error = e.message;
+      } finally {
+        state.loading = false;
+        renderUser();
+        renderNav();
+        render();
+      }
+    }
+
+    function renderUser() {
+      const el = document.getElementById("userChip");
+      if (!state.user) {
+        el.innerHTML = `<span style="color:var(--hint)">Гость</span>`;
+        return;
+      }
+      const u = state.user;
+      const avatar = u.photo_url
+        ? `<img class="avatar" src="${u.photo_url}" alt="">`
+        : `<div class="avatar">${(u.first_name || "U")[0]}</div>`;
+      el.innerHTML = `${avatar}<span>${u.first_name}</span>`;
+    }
+
+    function renderNav() {
+      const count = state.cart.reduce((s, i) => s + i.quantity, 0);
+      const tabs = [
+        { id: "home", label: "Главная", icon: "🏠" },
+        { id: "catalog", label: "Каталог", icon: "💄" },
+        { id: "cart", label: "Корзина", icon: "🛍", badge: count },
+        { id: "profile", label: "Профиль", icon: "👤" },
+      ];
+      if (state.user?.is_admin) tabs.push({ id: "admin", label: "Админ", icon: "⚙️" });
+
+      document.getElementById("nav").innerHTML = tabs
+        .map(t => `<button class="${state.tab === t.id ? "active" : ""}" onclick="setTab('${t.id}')">
+          <span style="font-size:18px">${t.icon}</span>
+          <span>${t.label}</span>
+          ${t.badge ? `<span class="badge">${t.badge}</span>` : ""}
+        </button>`).join("");
+    }
+
+    async function setTab(tab) {
+      state.tab = tab;
+      renderNav();
+      if (tab === "profile" && state.user) {
+        const res = await api("/api/orders").catch(() => ({ orders: [] }));
+        state.orders = res.orders;
+      }
+      if (tab === "admin" && state.user?.is_admin) {
+        const res = await api("/api/admin/orders").catch(() => ({ orders: [] }));
+        state.adminOrders = res.orders;
+      }
+      render();
+    }
+
+    function render() {
+      const app = document.getElementById("app");
+      if (state.loading) { app.innerHTML = `<div class="empty">Загрузка магазина...</div>`; return; }
+      if (state.error) { app.innerHTML = `<div class="empty">Ошибка: ${state.error}</div>`; return; }
+
+      if (state.tab === "home") {
+        app.innerHTML = `
+          <div class="hero">
+            <h2>Beauty Glow ✨</h2>
+            <p>Оригинальная косметика и уход. Выбирайте товары в каталоге и получайте уведомления о заказе прямо в Telegram.</p>
+          </div>
+          <div class="cats">
+            <button class="cat-btn ${state.category==='all'?'active':''}" onclick="filterCat('all', true)">Все</button>
+            ${state.categories.map(c => `<button class="cat-btn ${state.category===c.slug?'active':''}" onclick="filterCat('${c.slug}', true)">${c.name}</button>`).join("")}
+          </div>
+          <h3 style="margin-bottom:10px;font-size:16px">Популярные товары</h3>
+          <div class="grid">${state.products.slice(0, 6).map(productCard).join("")}</div>
+        `;
+      } else if (state.tab === "catalog") {
+        const filtered = state.products.filter(p => {
+          const matchCat = state.category === "all" || p.category_slug === state.category;
+          const matchQ = !state.query || p.name.toLowerCase().includes(state.query.toLowerCase());
+          return matchCat && matchQ;
+        });
+        app.innerHTML = `
+          <input class="search" placeholder="Поиск косметики..." value="${state.query}" oninput="state.query=this.value; render()" />
+          <div class="cats">
+            <button class="cat-btn ${state.category==='all'?'active':''}" onclick="filterCat('all')">Все</button>
+            ${state.categories.map(c => `<button class="cat-btn ${state.category===c.slug?'active':''}" onclick="filterCat('${c.slug}')">${c.name}</button>`).join("")}
+          </div>
+          ${filtered.length ? `<div class="grid">${filtered.map(productCard).join("")}</div>` : `<div class="empty">Товары не найдены</div>`}
+        `;
+      } else if (state.tab === "cart") {
+        if (!state.cart.length) {
+          app.innerHTML = `<div class="empty">Корзина пуста.<br><br><button class="btn" style="max-width:200px" onclick="setTab('catalog')">Перейти в каталог</button></div>`;
+          return;
+        }
+        const total = state.cart.reduce((s, i) => s + Number(i.price) * i.quantity, 0);
+        app.innerHTML = `
+          <h3 style="margin-bottom:12px">Корзина</h3>
+          ${state.cart.map(i => `
+            <div class="list-item">
+              <img src="${i.image_url}" alt="">
+              <div style="flex:1">
+                <div style="font-weight:600;font-size:13px">${i.name}</div>
+                <div style="color:var(--accent);font-weight:700;font-size:14px">${i.price} TJS</div>
+              </div>
+              <div class="qty-row">
+                <button class="qty-btn" onclick="updateCart(${i.product_id}, ${i.quantity - 1})">-</button>
+                <span>${i.quantity}</span>
+                <button class="qty-btn" onclick="updateCart(${i.product_id}, ${i.quantity + 1})">+</button>
+              </div>
+            </div>
+          `).join("")}
+          <div class="list-item" style="flex-direction:column;align-items:stretch;margin-top:14px">
+            <div style="display:flex;justify-content:space-between;font-weight:800;font-size:16px;margin-bottom:10px">
+              <span>Итого:</span><span>${total} TJS</span>
+            </div>
+            <input id="orderPhone" placeholder="Ваш номер телефона" />
+            <input id="orderAddress" placeholder="Адрес доставки (город, улица, дом)" />
+            <select id="orderPay">
+              <option value="cash">Наличными при получении</option>
+              <option value="card">Перевод на карту</option>
+            </select>
+            <button class="btn" onclick="placeOrder()">Оформить заказ</button>
+          </div>
+        `;
+      } else if (state.tab === "profile") {
+        const u = state.user;
+        app.innerHTML = `
+          <div class="list-item" style="margin-bottom:16px">
+            ${u ? `
+              ${u.photo_url ? `<img src="${u.photo_url}" style="border-radius:50%">` : `<div class="avatar" style="width:52px;height:52px;font-size:20px">${u.first_name[0]}</div>`}
+              <div>
+                <div style="font-weight:700;font-size:16px">${u.first_name} ${u.last_name || ""}</div>
+                <div style="color:var(--hint);font-size:13px">${u.username ? "@"+u.username : "ID: "+u.id}</div>
+              </div>
+            ` : `<div>Откройте приложение внутри Telegram, чтобы видеть профиль.</div>`}
+          </div>
+          <h3 style="margin-bottom:10px">Мои заказы</h3>
+          ${state.orders.length ? state.orders.map(o => `
+            <div class="list-item" style="flex-direction:column;align-items:stretch">
+              <div style="display:flex;justify-content:space-between">
+                <strong>Заказ #${o.id}</strong>
+                <span class="status-pill">${STATUS_LABELS[o.status] || o.status}</span>
+              </div>
+              <div style="font-size:13px;color:var(--hint)">${o.address} • ${o.phone}</div>
+              <div style="font-weight:700;color:var(--accent)">${o.total_amount} TJS</div>
+            </div>
+          `).join("") : `<div class="empty">Заказов пока нет</div>`}
+        `;
+      } else if (state.tab === "admin" && state.user?.is_admin) {
+        app.innerHTML = `
+          <h3 style="margin-bottom:10px">Админ-панель</h3>
+          <div class="list-item" style="flex-direction:column;align-items:stretch;margin-bottom:16px">
+            <strong style="margin-bottom:6px">Добавить товар</strong>
+            <input id="pName" placeholder="Название товара" />
+            <input id="pPrice" type="number" placeholder="Цена (TJS)" />
+            <input id="pStock" type="number" placeholder="Количество на складе" value="10" />
+            <input id="pImg" placeholder="Ссылка на фото (https://...)" />
+            <select id="pCat">${state.categories.map(c => `<option value="${c.id}">${c.name}</option>`).join("")}</select>
+            <textarea id="pDesc" placeholder="Описание товара"></textarea>
+            <button class="btn" onclick="addProduct()">Сохранить товар</button>
+          </div>
+          <h4 style="margin-bottom:8px">Товары (${state.products.length})</h4>
+          ${state.products.map(p => `
+            <div class="list-item">
+              <img src="${p.image_url}" alt="">
+              <div style="flex:1">
+                <div style="font-weight:600;font-size:13px">${p.name}</div>
+                <div style="font-size:12px;color:var(--hint)">${p.price} TJS • Остаток: ${p.stock}</div>
+              </div>
+              <button class="btn btn-danger" style="width:auto;padding:6px 10px" onclick="deleteProduct(${p.id})">Удалить</button>
+            </div>
+          `).join("")}
+          <h4 style="margin:14px 0 8px">Заказы</h4>
+          ${state.adminOrders.map(o => `
+            <div class="list-item" style="flex-direction:column;align-items:stretch">
+              <div style="display:flex;justify-content:space-between">
+                <strong>#${o.id} — ${o.first_name || ""} (${o.total_amount} TJS)</strong>
+              </div>
+              <div style="font-size:12px;color:var(--hint)">${o.phone} • ${o.address}</div>
+              <select onchange="changeOrderStatus(${o.id}, this.value)">
+                ${Object.entries(STATUS_LABELS).map(([k, v]) => `<option value="${k}" ${o.status===k?"selected":""}>${v}</option>`).join("")}
+              </select>
+            </div>
+          `).join("")}
+        `;
+      }
+    }
+
+    function productCard(p) {
+      return `
+        <div class="card">
+          <img src="${p.image_url}" alt="${p.name}" onclick="openProduct(${p.id})">
+          <div class="card-body">
+            <div class="card-title" onclick="openProduct(${p.id})">${p.name}</div>
+            <div class="card-price">${p.price} TJS</div>
+            <button class="btn" ${p.stock <= 0 ? "disabled" : ""} onclick="addToCart(${p.id})">
+              ${p.stock > 0 ? "В корзину" : "Нет в наличии"}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function filterCat(slug, goCatalog = false) {
+      state.category = slug;
+      if (goCatalog) { state.tab = "catalog"; renderNav(); }
+      render();
+    }
+
+    function openProduct(id) {
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById("modalBody").innerHTML = `
+        <img src="${p.image_url}" style="width:100%;height:240px;object-fit:cover;border-radius:14px;margin-bottom:12px">
+        <div style="font-size:12px;color:var(--hint);margin-bottom:4px">${p.category_name || ""}</div>
+        <h3 style="margin-bottom:6px">${p.name}</h3>
+        <div style="font-size:20px;font-weight:800;color:var(--accent);margin-bottom:10px">${p.price} TJS</div>
+        <p style="font-size:14px;line-height:1.5;margin-bottom:16px">${p.description || "Описание скоро появится."}</p>
+        <button class="btn" ${p.stock <= 0 ? "disabled" : ""} onclick="addToCart(${p.id}); closeModal()">
+          ${p.stock > 0 ? "Добавить в корзину" : "Нет в наличии"}
+        </button>
+      `;
+      document.getElementById("modalBg").classList.add("open");
+    }
+
+    function closeModal() { document.getElementById("modalBg").classList.remove("open"); }
+
+    async function addToCart(productId) {
+      if (!state.user) return alert("Откройте магазин через Telegram");
+      const existing = state.cart.find(i => i.product_id === productId);
+      await updateCart(productId, (existing?.quantity || 0) + 1);
+    }
+
+    async function updateCart(productId, quantity) {
+      await api("/api/cart", { method: "POST", body: JSON.stringify({ productId, quantity }) });
+      const cartRes = await api("/api/cart");
+      state.cart = cartRes.items;
+      renderNav();
+      render();
+    }
+
+    async function placeOrder() {
+      const phone = document.getElementById("orderPhone").value.trim();
+      const address = document.getElementById("orderAddress").value.trim();
+      const payment_method = document.getElementById("orderPay").value;
+      if (!phone || !address) return alert("Заполните телефон и адрес");
+      try {
+        await api("/api/orders", { method: "POST", body: JSON.stringify({ phone, address, payment_method }) });
+        state.cart = [];
+        alert("Заказ оформлен! Уведомление отправлено в Telegram.");
+        setTab("profile");
+      } catch (e) {
+        alert(e.message);
+      }
+    }
+
+    async function addProduct() {
+      const body = {
+        name: document.getElementById("pName").value.trim(),
+        price: Number(document.getElementById("pPrice").value),
+        stock: Number(document.getElementById("pStock").value),
+        image_url: document.getElementById("pImg").value.trim() || "https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=600",
+        category_id: Number(document.getElementById("pCat").value),
+        description: document.getElementById("pDesc").value.trim(),
+      };
+      if (!body.name || !body.price) return alert("Укажите название и цену");
+      await api("/api/admin/products", { method: "POST", body: JSON.stringify(body) });
+      const catRes = await api("/api/catalog");
+      state.products = catRes.products;
+      render();
+    }
+
+    async function deleteProduct(id) {
+      await api(`/api/admin/products/${id}`, { method: "DELETE" });
+      state.products = state.products.filter(p => p.id !== id);
+      render();
+    }
+
+    async function changeOrderStatus(id, status) {
+      await api(`/api/admin/orders/${id}`, { method: "PATCH", body: JSON.stringify({ status }) });
+      alert("Статус обновлён, покупатель уведомлён!");
+    }
+
+    bootstrap();
+  </script>
+</body>
+</html>
